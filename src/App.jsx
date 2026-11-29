@@ -1,21 +1,33 @@
 import React, { useState, useEffect } from 'react'
 import { Provider, useSelector, useDispatch } from 'react-redux'
+
+import { store } from './store/store'
+
 import {
-  store,
-  setProducts,
-  setUser,
-  setLoading,
   addToCart,
   removeFromCart,
   updateQuantity,
-  clearCart,
-  selectProducts,
+  clearCart
+} from './features/cart/cartSlice'
+
+import {
   selectCart,
   selectCartCount,
-  selectTotalPrice,
-  selectUser,
+  selectTotalPrice
+} from './features/cart/cartSelectors'
+
+import {
+  setProducts,
+  setLoading
+} from './features/products/productsSlice'
+
+import {
+  selectProducts,
   selectLoading
-} from './store/store'
+} from './features/products/productsSelectors'
+
+import { setUser } from './features/user/userSlice'
+import { selectUser } from './features/user/userSelectors'
 
 import './App.css'
 
