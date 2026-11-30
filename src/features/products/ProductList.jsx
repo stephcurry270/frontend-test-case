@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useSelector } from 'react-redux'
 import { useAppDispatch } from '../../store/hooks'
 import ProductCard from './ProductCard'
@@ -40,9 +40,9 @@ function ProductList() {
     })
   }, [products, searchTerm, selectedCategory, sortBy])
 
-  const handleAddToCart = (product) => {
+  const handleAddToCart = useCallback((product) => {
     dispatch(addToCart(product))
-  }
+  }, [dispatch])
 
   if (status === 'idle' || status === 'loading') {
     return (

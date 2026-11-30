@@ -1,7 +1,9 @@
-  function ProductCard({
-    product,
-    onAddToCart,
-    isCheckingOut,
+import { memo, } from 'react'
+
+function ProductCard({
+  product,
+  onAddToCart,
+  isCheckingOut,
 }) {
   const {
     name,
@@ -29,4 +31,4 @@
   )
 }
 
-export default ProductCard
+export default memo(ProductCard)
