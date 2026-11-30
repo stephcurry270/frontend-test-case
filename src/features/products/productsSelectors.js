@@ -1,5 +1,5 @@
 export const selectProducts = state => state.products.items
 
-export const selectLoading = state => state.products.loading
+export const selectProductsStatus = state => state.products.status
 
-export const selectError = state => state.products.error
+export const selectProductsError = state => state.products.error
