@@ -3,12 +3,15 @@
   "version": "1.0.0",
   "description": "Плохой код интернет-магазина для рефакторинга за 3 часа",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "lint:fix": "eslint src --fix"
+    "lint:fix": "eslint src --fix",
+    "test:build": "esbuild tests/*.test.mjs --bundle --platform=node --format=cjs --packages=external --outdir=.test-build --out-extension:.js=.cjs",
+    "test": "npm run test:build && node --test .test-build/*.test.cjs"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^1.9.7",
@@ -19,6 +22,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^4.0.3",
+    "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.14.0",
