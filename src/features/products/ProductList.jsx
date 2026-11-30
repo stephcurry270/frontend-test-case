@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { useAppDispatch } from '../../store/hooks'
 import ProductCard from './ProductCard'
 import ProductFilters from './ProductFilters'
+import { selectIsCheckingOut } from '../cart/cartSelectors'
 
 import { fetchProducts } from './productsSlice'
 
@@ -20,6 +21,7 @@ function ProductList() {
   const products = useSelector(selectProducts)
   const status = useSelector(selectProductsStatus)
   const error = useSelector(selectProductsError)
+  const isCheckingOut = useSelector(selectIsCheckingOut)
 
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -99,6 +101,7 @@ function ProductList() {
               key={product.id}
               product={product}
               onAddToCart={handleAddToCart}
+              isCheckingOut={isCheckingOut}
             />
           ))
         )}

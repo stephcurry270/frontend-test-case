@@ -1,7 +1,8 @@
 function CartItem({
   item,
   onRemove,
-  onQuantityChange
+  onQuantityChange,
+  isCheckingOut
 }) {
   const {
     id,
@@ -23,6 +24,7 @@ function CartItem({
           <button
             onClick={() => onQuantityChange(id, quantity - 1)}
             aria-label={`Уменьшить количество ${name}`}
+            disabled={isCheckingOut}
           >
             -
           </button>
@@ -32,6 +34,7 @@ function CartItem({
           <button
             onClick={() => onQuantityChange(id, quantity + 1)}
             aria-label={`Увеличить количество ${name}`}
+            disabled={isCheckingOut}
           >
             +
           </button>
@@ -42,6 +45,7 @@ function CartItem({
         className="remove-btn"
         onClick={() => onRemove(id)}
         aria-label={`Удалить ${name}`}
+        disabled={isCheckingOut}
       >
         Удалить
       </button>

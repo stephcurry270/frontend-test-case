@@ -1,4 +1,8 @@
-function ProductCard({ product, onAddToCart }) {
+  function ProductCard({
+    product,
+    onAddToCart,
+    isCheckingOut,
+}) {
   const {
     name,
     image,
@@ -15,7 +19,10 @@ function ProductCard({ product, onAddToCart }) {
 
       <div className="price">${price}</div>
 
-      <button onClick={() => onAddToCart(product)}>
+      <button
+        onClick={() => onAddToCart(product)}
+        disabled={isCheckingOut}
+      >
         Добавить в корзину
       </button>
     </div>

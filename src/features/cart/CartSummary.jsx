@@ -1,9 +1,9 @@
 function CartSummary({
-                       totalPrice,
-                       isEmpty,
-                       isCheckingOut,
-                       onCheckout
-                     }) {
+  totalPrice,
+  isEmpty,
+  isCheckingOut,
+  onCheckout
+}) {
   return (
     <div className="cart-footer">
       <div className="total">

@@ -1,28 +1,37 @@
 import { useState } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
+import { useAppDispatch } from '../../store/hooks'
 import CartItem from './CartItem'
 import CartSummary from './CartSummary'
 
 import {
   removeFromCart,
   updateQuantity,
-  clearCart
+  checkoutCart,
+  resetCheckout
 } from './cartSlice'
 
 import {
   selectCart,
   selectCartCount,
-  selectTotalPrice
+  selectTotalPrice,
+  selectCheckoutStatus,
+  selectCheckoutError,
+  selectIsCheckingOut
 } from './cartSelectors'
 
 function Cart() {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
+
   const cart = useSelector(selectCart)
   const cartCount = useSelector(selectCartCount)
   const totalPrice = useSelector(selectTotalPrice)
 
+  const checkoutStatus = useSelector(selectCheckoutStatus)
+  const checkoutError = useSelector(selectCheckoutError)
+  const isCheckingOut = useSelector(selectIsCheckingOut)
+
   const [isOpen, setIsOpen] = useState(false)
-  const [isCheckingOut, setIsCheckingOut] = useState(false)
 
   const handleRemoveItem = (id) => {
     dispatch(removeFromCart(id))
@@ -32,21 +41,28 @@ function Cart() {
     dispatch(updateQuantity({ id, quantity }))
   }
 
+  const handleCloseCart = () => {
+    setIsOpen(false)
+    dispatch(resetCheckout())
+  }
+
+  const handleToggleCart = () => {
+    if (isOpen) {
+      handleCloseCart()
+    } else {
+      setIsOpen(true)
+    }
+  }
+
   const handleCheckout = () => {
-    setIsCheckingOut(true)
-    setTimeout(() => {
-      alert('Заказ оформлен!')
-      dispatch(clearCart())
-      setIsCheckingOut(false)
-      setIsOpen(false)
-    }, 1000)
+    dispatch(checkoutCart())
   }
 
   return (
     <div className="cart">
       <button
         className="cart-toggle"
-        onClick={() => setIsOpen(prev => !prev)}
+        onClick={handleToggleCart}
         aria-expanded={isOpen}
       >
         Корзина ({cartCount})
@@ -56,13 +72,36 @@ function Cart() {
         <div className="cart-dropdown">
           <div className="cart-header">
             <h3>Корзина</h3>
+
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={handleCloseCart}
               aria-label="Закрыть корзину"
             >
               ×
             </button>
           </div>
+
+          {checkoutStatus === 'succeeded' && (
+            <div className="checkout-success" role="status">
+              <p>Заказ успешно оформлен!</p>
+
+              <button onClick={() => dispatch(resetCheckout())}>
+                Закрыть уведомление
+              </button>
+            </div>
+          )}
+
+          {checkoutStatus === 'failed' && (
+            <div className="checkout-error" role="alert">
+              <p>
+                {checkoutError || 'Не удалось оформить заказ'}
+              </p>
+
+              <button onClick={() => dispatch(resetCheckout())}>
+                Закрыть уведомление
+              </button>
+            </div>
+          )}
 
           <div className="cart-items">
             {cart.length === 0 ? (
@@ -74,17 +113,18 @@ function Cart() {
                   item={item}
                   onRemove={handleRemoveItem}
                   onQuantityChange={handleUpdateQuantity}
+                  isCheckingOut={isCheckingOut}
                 />
               ))
             )}
           </div>
 
-            <CartSummary
-              totalPrice={totalPrice}
-              isEmpty={cart.length === 0}
-              isCheckingOut={isCheckingOut}
-              onCheckout={handleCheckout}
-            />
+          <CartSummary
+            totalPrice={totalPrice}
+            isEmpty={cart.length === 0}
+            isCheckingOut={isCheckingOut}
+            onCheckout={handleCheckout}
+          />
         </div>
       )}
     </div>

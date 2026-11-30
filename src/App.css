@@ -333,6 +333,14 @@ body {
   color: #666;
 }
 
+.product-card button:disabled,
+.quantity-controls button:disabled,
+.remove-btn:disabled {
+  background-color: #95a5a6;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 @media (max-width: 768px) {
   .main-content {
     flex-direction: column;

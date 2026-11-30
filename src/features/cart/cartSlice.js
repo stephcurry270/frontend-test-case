@@ -1,7 +1,32 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+
+import { createOrder } from './cartApi'
+
+export const checkoutCart = createAsyncThunk(
+  'cart/checkoutCart',
+
+  async (_, { getState }) => {
+    const items = getState().cart.items
+
+    return createOrder(items)
+  },
+
+  {
+    condition: (_, { getState }) => {
+      const { cart } = getState()
+
+      return (
+        cart.checkoutStatus !== 'loading' &&
+        cart.items.length > 0
+      )
+    }
+  }
+)
 
 const initialState = {
-  items: []
+  items: [],
+  checkoutStatus: 'idle',
+  checkoutError: null
 }
 
 const cartSlice = createSlice({
@@ -10,6 +35,10 @@ const cartSlice = createSlice({
 
   reducers: {
     addToCart: (state, action) => {
+      if (state.checkoutStatus === 'loading') {
+        return
+      }
+
       const product = action.payload
 
       const existingItem = state.items.find(
@@ -27,12 +56,20 @@ const cartSlice = createSlice({
     },
 
     removeFromCart: (state, action) => {
+      if (state.checkoutStatus === 'loading') {
+        return
+      }
+
       state.items = state.items.filter(
         item => item.id !== action.payload
       )
     },
 
     updateQuantity: (state, action) => {
+      if (state.checkoutStatus === 'loading') {
+        return
+      }
+
       const { id, quantity } = action.payload
 
       if (!Number.isInteger(quantity) || quantity < 0) {
@@ -56,8 +93,40 @@ const cartSlice = createSlice({
     },
 
     clearCart: (state) => {
+      if (state.checkoutStatus === 'loading') {
+        return
+      }
+
       state.items = []
+    },
+
+    resetCheckout: state => {
+      if (state.checkoutStatus === 'loading') {
+        return
+      }
+
+      state.checkoutStatus = 'idle'
+      state.checkoutError = null
     }
+  },
+
+  extraReducers: builder => {
+    builder
+      .addCase(checkoutCart.pending, state => {
+        state.checkoutStatus = 'loading'
+        state.checkoutError = null
+      })
+
+      .addCase(checkoutCart.fulfilled, state => {
+        state.checkoutStatus = 'succeeded'
+        state.items = []
+      })
+
+      .addCase(checkoutCart.rejected, (state, action) => {
+        state.checkoutStatus = 'failed'
+        state.checkoutError = action.error?.message
+          ?? 'Не удалось оформить заказ'
+      })
   }
 })
 
@@ -65,7 +134,8 @@ export const {
   addToCart,
   removeFromCart,
   updateQuantity,
-  clearCart
+  clearCart,
+  resetCheckout
 } = cartSlice.actions
 
 export default cartSlice.reducer

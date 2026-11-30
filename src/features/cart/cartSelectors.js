@@ -17,3 +17,12 @@ export const selectTotalPrice = createSelector(
     0
   )
 )
+
+export const selectCheckoutStatus = state =>
+  state.cart.checkoutStatus
+
+export const selectCheckoutError = state =>
+  state.cart.checkoutError
+
+export const selectIsCheckingOut = state =>
+  state.cart.checkoutStatus === 'loading'
