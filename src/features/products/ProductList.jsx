@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
+import ProductCard from './ProductCard'
+import ProductFilters from './ProductFilters'
 
 import {
   setProducts,
@@ -21,7 +23,6 @@ function ProductList() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [sortBy, setSortBy] = useState('name')
-  const [showFilters, setShowFilters] = useState(false)
 
   useEffect(() => {
     dispatch(setLoading(true))
@@ -50,16 +51,8 @@ function ProductList() {
     return 0
   })
 
-  const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value)
-  }
-
-  const handleCategoryChange = (e) => {
-    setSelectedCategory(e.target.value)
-  }
-
-  const handleSortChange = (e) => {
-    setSortBy(e.target.value)
+  const handleAddToCart = (product) => {
+    dispatch(addToCart(product))
   }
 
   if (loading) {
@@ -68,48 +61,22 @@ function ProductList() {
 
   return (
     <div className="product-list">
-      <div className="filters">
-        <div className="search">
-          <input
-            type="text"
-            placeholder="Поиск товаров..."
-            value={searchTerm}
-            onChange={handleSearchChange}
-          />
-        </div>
-
-        <div className="filter-controls">
-          <select value={selectedCategory} onChange={handleCategoryChange}>
-            <option value="all">Все категории</option>
-            <option value="phones">Телефоны</option>
-            <option value="laptops">Ноутбуки</option>
-            <option value="tablets">Планшеты</option>
-          </select>
-
-          <select value={sortBy} onChange={handleSortChange}>
-            <option value="name">По названию</option>
-            <option value="price">По цене</option>
-          </select>
-
-          <button onClick={() => setShowFilters(!showFilters)}>
-            {showFilters ? 'Скрыть фильтры' : 'Показать фильтры'}
-          </button>
-        </div>
-      </div>
+      <ProductFilters
+        searchTerm={searchTerm}
+        selectedCategory={selectedCategory}
+        sortBy={sortBy}
+        onSearchChange={setSearchTerm}
+        onCategoryChange={setSelectedCategory}
+        onSortChange={setSortBy}
+      />
 
       <div className="products">
         {filteredProducts.map(product => (
-          <div key={product.id} className="product-card">
-            <img src={product.image} alt={product.name} />
-            <h3>{product.name}</h3>
-            <p>{product.description}</p>
-            <div className="price">${product.price}</div>
-            <button
-              onClick={() => dispatch(addToCart(product))}
-            >
-              Добавить в корзину
-            </button>
-          </div>
+          <ProductCard
+            key={product.id}
+            product={product}
+            onAddToCart={handleAddToCart}
+          />
         ))}
       </div>
     </div>
