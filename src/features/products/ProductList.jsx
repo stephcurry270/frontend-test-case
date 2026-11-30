@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useSelector } from 'react-redux'
 import { useAppDispatch } from '../../store/hooks'
 import ProductCard from './ProductCard'
 import ProductFilters from './ProductFilters'
 import { selectIsCheckingOut } from '../cart/cartSelectors'
+import { filterProducts } from './filterProducts'
 
 import { fetchProducts } from './productsSlice'
 
@@ -31,29 +32,13 @@ function ProductList() {
     dispatch(fetchProducts())
   }, [dispatch])
 
-  const filteredProducts = products
-    .filter(product => {
-      const matchesSearch = product.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase())
-
-      const matchesCategory =
-        selectedCategory === 'all' ||
-        product.category === selectedCategory
-
-      return matchesSearch && matchesCategory
+  const filteredProducts = useMemo(() => {
+    return filterProducts(products, {
+      searchTerm,
+      selectedCategory,
+      sortBy
     })
-    .sort((a, b) => {
-      if (sortBy === 'name') {
-        return a.name.localeCompare(b.name)
-      }
-
-      if (sortBy === 'price') {
-        return a.price - b.price
-      }
-
-      return 0
-    })
+  }, [products, searchTerm, selectedCategory, sortBy])
 
   const handleAddToCart = (product) => {
     dispatch(addToCart(product))
