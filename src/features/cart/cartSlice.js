@@ -92,14 +92,6 @@ const cartSlice = createSlice({
       }
     },
 
-    clearCart: (state) => {
-      if (state.checkoutStatus === 'loading') {
-        return
-      }
-
-      state.items = []
-    },
-
     resetCheckout: state => {
       if (state.checkoutStatus === 'loading') {
         return
@@ -134,7 +126,6 @@ export const {
   addToCart,
   removeFromCart,
   updateQuantity,
-  clearCart,
   resetCheckout
 } = cartSlice.actions
 
