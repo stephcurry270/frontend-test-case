@@ -4,15 +4,43 @@ import reactHooks from 'eslint-plugin-react-hooks'
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**']
+    ignores: [
+      'dist/**',
+      'node_modules/**',
+      'coverage/**',
+      '.test-build/**'
+    ]
   },
+
+  {
+    files: ['src/**/*.{js,jsx}', 'tests/**/*.mjs'],
+
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module'
+    },
+
+    rules: {
+      ...js.configs.recommended.rules,
+
+      'no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_'
+        }
+      ],
+
+      'no-console': 'warn',
+      'prefer-const': 'error',
+      'no-var': 'error',
+      'eqeqeq': ['error', 'always']
+    }
+  },
+
   {
     files: ['src/**/*.{js,jsx}'],
 
     languageOptions: {
-      ecmaVersion: 'latest',
-      sourceType: 'module',
-
       globals: globals.browser,
 
       parserOptions: {
@@ -27,22 +55,16 @@ export default [
     },
 
     rules: {
-      ...js.configs.recommended.rules,
-
       'react-hooks/rules-of-hooks': 'error',
-      'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/exhaustive-deps': 'warn'
+    }
+  },
 
-      'no-unused-vars': [
-        'error',
-        {
-          argsIgnorePattern: '^_'
-        }
-      ],
+  {
+    files: ['tests/**/*.mjs'],
 
-      'no-console': 'warn',
-      'prefer-const': 'error',
-      'no-var': 'error',
-      'eqeqeq': ['error', 'always']
+    languageOptions: {
+      globals: globals.node
     }
   }
 ]

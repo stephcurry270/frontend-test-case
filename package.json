@@ -8,10 +8,11 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --fix",
+    "lint": "eslint src tests",
+    "lint:fix": "eslint src tests --fix",
     "test:build": "esbuild tests/*.test.mjs --bundle --platform=node --format=cjs --packages=external --outdir=.test-build --out-extension:.js=.cjs",
-    "test": "npm run test:build && node --test .test-build/*.test.cjs"
+    "test": "npm run test:build && node --test .test-build/*.test.cjs",
+    "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^1.9.7",
