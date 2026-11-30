@@ -1,21 +1,22 @@
 import { useEffect } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import { useSelector } from 'react-redux'
+import { useAppDispatch } from '../store/hooks'
+import { fetchUser } from '../features/user/userSlice'
 
-import { setUser } from '../features/user/userSlice'
-import { selectUser } from '../features/user/userSelectors'
+import {
+  selectUser,
+  selectUserStatus,
+  selectUserError
+} from '../features/user/userSelectors'
 
 function Header() {
-  const dispatch = useDispatch()
+  const dispatch = useAppDispatch()
   const user = useSelector(selectUser)
+  const status = useSelector(selectUserStatus)
+  const error = useSelector(selectUserError)
 
   useEffect(() => {
-    setTimeout(() => {
-      dispatch(setUser({
-        id: 1,
-        name: 'Иван Иванов',
-        email: 'ivan@example.com'
-      }))
-    }, 500)
+    dispatch(fetchUser())
   }, [dispatch])
 
   return (
@@ -23,10 +24,24 @@ function Header() {
       <h1>🛒 Интернет-магазин</h1>
 
       <div className="user-info">
-        {user ? (
-          <span>Привет, {user.name}!</span>
-        ) : (
+        {(status === 'idle' || status === 'loading') && (
           <span>Загрузка...</span>
+        )}
+
+        {status === 'succeeded' && user && (
+          <span>Привет, {user.name}!</span>
+        )}
+
+        {status === 'failed' && (
+          <>
+            <span role="alert">
+              {error || 'Ошибка загрузки пользователя'}
+            </span>
+
+            <button onClick={() => dispatch(fetchUser())}>
+              Повторить
+            </button>
+          </>
         )}
       </div>
     </header>
